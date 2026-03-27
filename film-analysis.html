@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>电影视听语言分析仪 · CUEB影视创作社</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #fef9f0 0%, #f5ede0 100%);
+            min-height: 100vh;
+            padding: 16px;
+            color: #2c2418;
+        }
+        .container {
+            max-width: 550px;
+            margin: 0 auto;
+        }
+        
+        /* 社团头部 */
+        .club-header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding: 20px 16px 16px;
+            background: linear-gradient(135deg, #2c2418 0%, #4a3a28 100%);
+            border-radius: 32px;
+            color: #fef3e0;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        .club-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: 1px;
+        }
+        .club-badge {
+            display: inline-block;
+            background: #c0a080;
+            color: #2c2418;
+            font-size: 0.7rem;
+            padding: 4px 12px;
+            border-radius: 30px;
+            margin-top: 12px;
+            font-weight: 500;
+        }
+        
+        /* 模块通用样式 */
+        .module {
+            background: white;
+            border-radius: 28px;
+            padding: 18px;
+            margin-bottom: 16px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        }
+        .module-title {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: #b87c4f;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 3px solid #b87c4f;
+            padding-left: 12px;
+        }
+        
+        /* 六大要素区 */
+        .elements-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            margin-bottom: 16px;
+        }
+        .element-cat {
+            background: #f5ede0;
+            border-radius: 40px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            color: #5a4a3a;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 500;
+        }
+        .element-cat.active {
+            background: #b87c4f;
+            color: white;
+        }
+        .element-items {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px solid #eee5dc;
+        }
+        .item-tag {
+            background: #f0ede8;
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 0.75rem;
+            color: #4a3a2a;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .item-tag:hover {
+            background: #e0d5c8;
+            transform: scale(0.98);
+        }
+        .item-tag.selected {
+            background: #b87c4f;
+            color: white;
+        }
+        
+        /* 要素简介区 */
+        .info-box {
+            background: #fef9f0;
+            border-radius: 20px;
+            padding: 14px;
+            margin-top: 12px;
+            border-left: 4px solid #b87c4f;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #5a4a3a;
+        }
+        .info-title {
+            font-weight: 600;
+            color: #b87c4f;
+            margin-bottom: 6px;
+        }
+        
+        /* 按钮区 */
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .btn-primary {
+            flex: 1;
+            background: #b87c4f;
+            color: white;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 4px 10px rgba(184,124,79,0.3);
+        }
+        .btn-secondary {
+            flex: 1;
+            background: #e8e0d4;
+            color: #4a3a2a;
+            border: none;
+            padding: 14px 20px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .btn-small {
+            background: #d9d0c2;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            cursor: pointer;
+        }
+        
+        /* 结果卡片 */
+        .result {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 16px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+            display: none;
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 16px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0e4d4;
+        }
+        .result-title {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: #b87c4f;
+        }
+        .film-card {
+            background: #fef9f0;
+            border-radius: 24px;
+            padding: 16px;
+            margin: 16px 0;
+        }
+        .film-name {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 6px;
+        }
+        .film-meta {
+            font-size: 0.75rem;
+            color: #8b7a66;
+            margin-bottom: 12px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        .timestamp-badge {
+            background: #2c2418;
+            color: #f0e6d8;
+            padding: 4px 10px;
+            border-radius: 30px;
+            font-family: monospace;
+            font-size: 0.7rem;
+        }
+        /* 片段介绍样式 */
+        .scene-card {
+            background: linear-gradient(135deg, #fff5e8 0%, #fef0e0 100%);
+            border-radius: 20px;
+            padding: 16px;
+            margin: 12px 0;
+            border-left: 4px solid #b87c4f;
+        }
+        .scene-name {
+            font-weight: 700;
+            color: #b1622c;
+            margin-bottom: 12px;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .scene-desc {
+            font-size: 0.88rem;
+            line-height: 1.6;
+            color: #3a2a1e;
+            margin-bottom: 8px;
+        }
+        .scene-quote {
+            font-style: italic;
+            color: #b87c4f;
+            font-size: 0.8rem;
+            margin-top: 10px;
+            padding-top: 8px;
+            border-top: 1px dashed #e0d0c0;
+        }
+        /* 电影简介样式 */
+        .film-intro {
+            background: #e8e0d4;
+            border-radius: 16px;
+            padding: 12px;
+            margin: 12px 0;
+            font-size: 0.8rem;
+            line-height: 1.5;
+            color: #3a2a1e;
+        }
+        
+        /* 跳转按钮区 */
+        .jump-section {
+            margin: 16px 0;
+        }
+        .jump-label {
+            font-size: 0.7rem;
+            color: #8b7a66;
+            margin-bottom: 8px;
+        }
+        .jump-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .jump-btn {
+            border: none;
+            padding: 10px 20px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            color: white;
+        }
+        .jump-btn.bilibili {
+            background: #fb7299;
+        }
+        .jump-btn.bilibili:hover {
+            background: #e05a82;
+        }
+        .jump-btn.douban {
+            background: #2c8b5e;
+        }
+        .jump-btn.douban:hover {
+            background: #1f6e48;
+        }
+        .match-badge {
+            background: #b87c4f20;
+            padding: 8px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            margin: 12px 0;
+            text-align: center;
+        }
+        
+        /* 招新入口 */
+        .recruit-card {
+            background: linear-gradient(135deg, #b87c4f 0%, #9a623d 100%);
+            border-radius: 28px;
+            padding: 20px;
+            margin-top: 16px;
+            text-align: center;
+            color: white;
+        }
+        .recruit-title {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+        .recruit-desc {
+            font-size: 0.8rem;
+            opacity: 0.9;
+            margin-bottom: 16px;
+        }
+        .recruit-btn {
+            background: white;
+            color: #b87c4f;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 40px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        
+        /* 分享浮层 */
+        .share-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            display: none;
+        }
+        .share-card {
+            background: white;
+            border-radius: 32px;
+            padding: 24px;
+            width: 280px;
+            text-align: center;
+        }
+        .toast-msg {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2c2c36;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 40px;
+            font-size: 0.8rem;
+            z-index: 1000;
+            animation: fadeOut 2s ease forwards;
+            pointer-events: none;
+        }
+        @keyframes fadeOut {
+            0% { opacity: 1; }
+            70% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        .footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #b8aa9a;
+            margin-top: 20px;
+            padding: 16px;
+        }
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <!-- 社团头部 -->
+    <div class="club-header">
+        <div class="club-name">🎬 CUEB影视创作社</div>
+        <div class="club-badge">🎥 社团招新中</div>
+    </div>
+    
+    <!-- 模块1：视听语言要素库 -->
+    <div class="module">
+        <div class="module-title">
+            <span>🎨 视听语言要素库</span>
+            <span style="font-size:0.65rem; font-weight:normal;">点击要素查看说明</span>
+        </div>
+        <div class="elements-grid" id="categoriesGrid"></div>
+        <div class="element-items hidden" id="elementItems"></div>
+        <div class="info-box hidden" id="elementInfo">
+            <div class="info-title" id="infoTitle"></div>
+            <div id="infoDesc"></div>
+        </div>
+    </div>
+    
+    <!-- 模块2：抽取操作 -->
+    <div class="module">
+        <div class="module-title">🎲 抽取你的视听组合</div>
+        <div class="btn-group">
+            <button class="btn-primary" id="randomFullBtn">🎲 完整组合包</button>
+            <button class="btn-secondary" id="randomCustomBtn">🎯 随机2-4个要素</button>
+        </div>
+        <div style="font-size:0.7rem; color:#8b7a66; text-align:center;">点击抽取，系统会匹配一部经典电影及其片段</div>
+    </div>
+    
+    <!-- 结果区域 -->
+    <div id="resultArea" class="result"></div>
+    
+    <!-- 招新入口 -->
+    <div class="recruit-card">
+        <div class="recruit-title">🌟 加入 CUEB影视创作社</div>
+        <div class="recruit-desc">观影交流 · 短片创作 · 导演拉片课</div>
+        <button class="recruit-btn" id="recruitBtn">📱 了解招新详情</button>
+    </div>
+    
+    <div class="footer">
+        CUEB影视创作社出品 | 随机抽取经典电影片段 | 一起学习电影语言
+    </div>
+</div>
+
+<!-- 分享浮层 -->
+<div class="share-overlay" id="shareOverlay">
+    <div class="share-card">
+        <div style="font-weight:600;">分享我的电影适配</div>
+        <canvas id="shareCanvas" width="240" height="240" style="width:240px;height:240px;margin:16px 0;border-radius:16px;"></canvas>
+        <button class="btn-small" onclick="closeShare()">关闭</button>
+        <button class="btn-small" onclick="saveShareImage()" style="background:#b87c4f;color:white;">保存图片</button>
+    </div>
+</div>
+
+<script>
+    // ==================== 视听语言要素库（含简介） ====================
+    const elementsDB = {
+        color: { 
+            name: "🎨 色彩与色调", 
+            items: [
+                { name: "高饱和暖调", desc: "红、橙、黄等暖色高饱和度呈现，营造热烈、梦幻或不安的氛围，常见于韦斯·安德森、张艺谋的作品。" },
+                { name: "低饱和冷调", desc: "灰蓝、青绿等冷色低饱和度，传递压抑、孤独或末世感，诺兰、维伦纽瓦常用手法。" },
+                { name: "霓虹撞色", desc: "粉紫、青蓝等高饱和度色彩对撞，营造赛博朋克、迷幻氛围，如《银翼杀手2049》。" },
+                { name: "黑白高反差", desc: "强烈的明暗对比，塑造戏剧性光影，黑色电影经典手法，如《公民凯恩》。" },
+                { name: "莫兰迪灰调", desc: "低饱和度的高级灰色系，营造克制、暧昧、文艺感，王家卫电影的代表色调。" }
+            ]
+        },
+        light: { 
+            name: "☀️ 光影与质感", 
+            items: [
+                { name: "高调柔光", desc: "明亮柔和的光线，营造梦幻、浪漫氛围，常见于爱情片和童话风格电影。" },
+                { name: "低调硬光", desc: "强烈的明暗对比，塑造立体感和戏剧张力，黑色电影和惊悚片常用。" },
+                { name: "侧逆光", desc: "光线从侧后方照射，勾勒人物轮廓，营造神秘、唯美或孤独感。" },
+                { name: "自然主义", desc: "模拟真实光源，追求纪实感，道格玛95运动和现实主义电影的标志。" },
+                { name: "顶光压迫", desc: "光线从正上方照射，造成眼窝深陷，营造诡异、不安的氛围，库布里克经典手法。" }
+            ]
+        },
+        camera: { 
+            name: "🎥 摄影与运镜", 
+            items: [
+                { name: "手持跟拍", desc: "摄影机跟随人物运动，制造呼吸感和临场感，增强纪实性，娄烨、达内兄弟常用。" },
+                { name: "长镜头", desc: "长时间连续拍摄不剪辑，营造沉浸感和时空真实感，如《1917》《鸟人》。" },
+                { name: "快速剪辑", desc: "短促镜头的快速切换，制造紧张节奏和视觉冲击，动作片和音乐MV常用。" },
+                { name: "固定机位", desc: "摄影机静止不动，冷静观察，强调客观性和仪式感。" },
+                { name: "大特写", desc: "极端近距离拍摄，放大细节和情绪，制造压迫感和心理冲击。" }
+            ]
+        },
+        composition: { 
+            name: "🖼️ 构图与景别", 
+            items: [
+                { name: "对称构图", desc: "画面左右对称，营造秩序感、仪式感或荒诞感，韦斯·安德森标志性手法。" },
+                { name: "失衡构图", desc: "画面重心偏移，制造不安、混乱或压抑的心理感受。" },
+                { name: "极远景", desc: "人物在画面中极小，凸显环境的浩瀚或人物的渺小，史诗片常用。" },
+                { name: "框架构图", desc: "利用门框、窗户等前景框架，制造窥视感和禁锢感。" },
+                { name: "倾斜/荷兰角", desc: "画面水平线倾斜，营造失衡、眩晕或精神错乱感。" }
+            ]
+        },
+        sound: { 
+            name: "🔊 声音设计", 
+            items: [
+                { name: "环境音主导", desc: "自然音响和环境噪音占据主导，增强真实感和沉浸感。" },
+                { name: "交响乐配器", desc: "大型管弦乐配乐，营造史诗感和浪漫情绪。" },
+                { name: "电子合成器", desc: "电子音效和合成器配乐，营造未来感、迷幻或疏离感。" },
+                { name: "静默/留白", desc: "突然的静默制造悬念和张力，让观众聚焦画面细节。" },
+                { name: "声音对位", desc: "声音与画面情绪相反，制造反讽或深层含义。" }
+            ]
+        },
+        editing: { 
+            name: "✂️ 剪辑与节奏", 
+            items: [
+                { name: "交叉剪辑", desc: "多条线索交替剪辑，营造同步紧张感或建立时空关联。" },
+                { name: "跳切", desc: "打破连续性剪辑规则，制造断裂感和焦虑感，法国新浪潮标志。" },
+                { name: "升格慢镜", desc: "高速摄影制造慢动作，延长时间，营造抒情或仪式感。" },
+                { name: "匹配剪辑", desc: "利用形状、动作或声音的相似性连接镜头，实现诗意转场。" },
+                { name: "零剪辑", desc: "全片一镜到底，极致沉浸感，如《1917》《鸟人》。" }
+            ]
+        }
+    };
+    
+    // ==================== 电影数据库 ====================
+    const filmDatabase = [
+        { 
+            id: 1, name: "布达佩斯大饭店", year: 2014, director: "韦斯·安德森", timestamp: "00:42:15", 
+            sceneName: "🍰 零与阿加莎的马车告白", 
+            sceneDesc: "粉蓝色的马车缓缓驶入雪白的画面，仿佛一块撒了糖霜的蛋糕滑入梦境。安德森用他标志性的对称构图，将这对恋人与整个世界隔开——他们被完美地框在画面正中央，像一幅文艺复兴时期的圣像画。马车内是温暖的粉彩，窗外是清冷的白雪，爱情的甜蜜与战争的寒意在这一刻凝固。摄影机以90度角垂直横移，如同翻阅一本立体书，而亚历山大·迪斯普拉特的配乐则像一颗跳动的心，在冰天雪地中为这份纯真输送着最后的温度。这是安德森送给电影的一封情书，也是对消逝的欧洲文明最温柔的告别。",
+            sceneQuote: "「在野蛮的屠宰场上，还是有文明的微光存在，那就是人性。」——电影台词",
+            intro: "影片讲述了战乱时期欧洲著名大饭店看门人的传奇故事。荣获第87届奥斯卡金像奖最佳艺术指导、最佳服装设计等4项大奖。安德森标志性的对称构图和粉彩色调成为影史经典。",
+            keywords: { "高饱和暖调": 1.0, "对称构图": 1.0, "高调柔光": 0.8, "固定机位": 0.8, "交响乐配器": 0.8 } 
+        },
+        { 
+            id: 2, name: "银翼杀手2049", year: 2017, director: "丹尼斯·维伦纽瓦", timestamp: "01:12:08", 
+            sceneName: "🌆 K穿越橙色废墟", 
+            sceneDesc: "K驾驶着飞行器穿越一片被橙色沙尘吞没的废墟，巨大的全息投影广告像幽灵般在他头顶飘过。罗杰·狄金斯的镜头将这个世界拍成了一幅后现代的油画——橙色的荒芜与青蓝色的雨夜在画面中碰撞，人造的光与自然的暗在每一帧里角力。K的剪影被侧逆光勾勒得如同一个孤独的骑士，在这片被资本和科技掏空的大地上寻找着属于自己的灵魂。汉斯·季默的电子配乐像心跳般在耳边低鸣，提醒着我们：在这样一个连记忆都可以被制造的世界里，什么才是真正属于「人」的东西？",
+            sceneQuote: "「没有比没有灵魂更糟的事了。」——K",
+            intro: "《银翼杀手》的续作，讲述新一代银翼杀手K发现惊天秘密的故事。罗杰·狄金斯的摄影荣获奥斯卡最佳摄影奖，霓虹美学与末世氛围的完美结合。",
+            keywords: { "霓虹撞色": 1.0, "侧逆光": 0.8, "极远景": 0.8, "电子合成器": 0.8 } 
+        },
+        { 
+            id: 3, name: "1917", year: 2019, director: "萨姆·门德斯", timestamp: "00:53:20", 
+            sceneName: "🏃 穿越无人区", 
+            sceneDesc: "斯科菲尔德从战壕中跃出，开始在泥泞的无人区奔跑。摄影机如同一个看不见的幽灵，紧紧贴在他的身后，与他同呼吸、共喘息。这是一段长达8分钟的单镜头——没有剪辑，没有遮挡，只有一个人、一片荒原和一份必须送达的命令。低饱和度的灰绿色调让整个世界褪去了所有色彩，只剩下泥、血和铁。你听到的不是配乐，而是他的脚步声、喘息声、枪声、还有子弹掠过耳边的呼啸。这一刻，你不是在看电影，你是和他一起在跑。这就是一镜到底的魔力：它让你忘记摄影机的存在，只记得那个在战火中奔跑的年轻人。",
+            sceneQuote: "「希望是一种危险的东西。」——斯科菲尔德",
+            intro: "一战背景下，两名士兵穿越敌境传递重要情报。影片以一镜到底的伪长镜头震撼影坛，荣获奥斯卡最佳摄影、最佳视觉效果等3项大奖。",
+            keywords: { "长镜头": 1.0, "零剪辑": 1.0, "低饱和冷调": 0.8, "环境音主导": 0.8 } 
+        },
+        { 
+            id: 4, name: "花样年华", year: 2000, director: "王家卫", timestamp: "00:38:12", 
+            sceneName: "🚶 楼梯擦肩", 
+            sceneDesc: "昏黄的楼道里，苏丽珍和周慕云在狭窄的楼梯间擦肩而过。杜可风的摄影机躲在暗处，用侧逆光将两个人的身影从黑暗中勾勒出来——她的旗袍是暗绿色的，他的西装是深灰色的，但他们之间那道无形的光，却是金黄色的。升格慢镜将每一次擦肩都拉长成一首诗，框架构图把他们困在门框和栏杆之间，像两只笼中的鸟。梅林茂的配乐《Yumeji's Theme》在空气中流淌，你甚至能听见旗袍摩擦空气的声音。王家卫说，他拍的不是爱情，是爱情无法抵达的距离。",
+            sceneQuote: "「如果多一张船票，你会不会跟我走？」——周慕云",
+            intro: "梁朝伟、张曼玉主演的经典文艺片，讲述60年代香港的暧昧情愫。杜可风的摄影与张叔平的美术成就了华语电影美学的巅峰，梁朝伟荣获戛纳影帝。",
+            keywords: { "莫兰迪灰调": 1.0, "框架构图": 1.0, "侧逆光": 0.8, "升格慢镜": 0.8 } 
+        },
+        { 
+            id: 5, name: "爱乐之城", year: 2016, director: "达米恩·查泽雷", timestamp: "01:15:30", 
+            sceneName: "🌅 天文台星空共舞", 
+            sceneDesc: "塞巴斯蒂安和米娅在天文台的穹顶下缓缓升起，背景是手绘的星空，脚下是洛杉矶的万家灯火。这一刻，所有现实主义都让位给了浪漫——两个人开始在星辰之间漂浮、旋转、起舞。高饱和的紫色与粉色将天空染成一块巨大的棉花糖，高调柔光让人物的边缘都融化在光晕里，仿佛他们不是真实存在的人，而是从老式好莱坞电影里走出来的梦。贾斯汀·赫维茨的交响乐在这一刻彻底爆发，铜管和弦乐交织成一首献给梦想的赞美诗。这不是一场舞，这是一个人对另一个人说：「我愿意陪你做梦。」",
+            sceneQuote: "「我会永远爱你。」——塞巴斯蒂安",
+            intro: "致敬好莱坞黄金时代的歌舞片，讲述爵士钢琴家与女演员的梦想与爱情。荣获奥斯卡最佳导演、最佳女主角等6项大奖，开篇高速公路歌舞已成经典。",
+            keywords: { "高饱和暖调": 1.0, "长镜头": 0.8, "高调柔光": 0.8, "交响乐配器": 1.0 } 
+        },
+        { 
+            id: 6, name: "寄生虫", year: 2019, director: "奉俊昊", timestamp: "00:45:00", 
+            sceneName: "🪜 豪宅垂直空间", 
+            sceneDesc: "金家人沿着楼梯向上攀爬，从地下室的昏暗走向豪宅的光明。奉俊昊用垂直构图将阶级差异画成了一道数学题——地下室到客厅有多少级台阶？从窗户到院子有多少米的距离？手持跟拍让观众成为这个家庭的第四个成员，和他们一起向上、向上、再向上。自然主义的光影没有给任何人打光，阳光就是阳光，阴影就是阴影。但你会在金家人踏入豪宅的那一刻，感受到一种诡异的失重感——他们真的上来了吗？还是永远都在楼梯上？",
+            sceneQuote: "「如果我有钱，我也会很善良。」——金基泽",
+            intro: "韩国导演奉俊昊的巅峰之作，讲述两个贫富家庭交织的悲剧。荣获奥斯卡最佳影片、最佳导演等4项大奖，成为首部获奥斯卡最佳影片的非英语电影。",
+            keywords: { "自然主义": 1.0, "手持跟拍": 0.8, "失衡构图": 0.8, "环境音主导": 0.8 } 
+        },
+        { 
+            id: 7, name: "英雄", year: 2002, director: "张艺谋", timestamp: "00:42:50", 
+            sceneName: "🍂 胡杨林对决", 
+            sceneDesc: "漫天黄叶在风中旋转，如剑如雨，如泣如诉。无名和残剑在胡杨林中对峙，红色的落叶像燃烧的火焰，将他们包围。升格慢镜将每一次剑舞都变成了一首诗——剑划过空气，叶子被劈成两半，然后又缓缓飘落。张艺谋用高饱和的红色将这场对决染成了一幅中国水墨画，只不过墨是红的，纸是黄的。谭盾的配乐用马头琴和古筝将武侠精神化为音符，而杜可风的摄影机则在树叶间穿梭，让你看见每一片叶子的纹理，每一滴剑上的露水。这不是一场打斗，这是一场关于「天下」的哲学辩论。",
+            sceneQuote: "「一个人的痛苦，与天下相比，便不再是痛苦。」——无名",
+            intro: "张艺谋执导的武侠史诗，讲述战国时期刺客刺秦的故事。荣获奥斯卡最佳外语片提名，谭盾的配乐和杜可风的摄影开创了中国式大片的视觉美学。",
+            keywords: { "高饱和暖调": 1.0, "升格慢镜": 1.0, "大特写": 0.8, "交响乐配器": 0.8 } 
+        },
+        { 
+            id: 8, name: "地心引力", year: 2013, director: "阿方索·卡隆", timestamp: "00:17:23", 
+            sceneName: "🌌 太空漂浮", 
+            sceneDesc: "斯通博士在太空中旋转、坠落、漂浮。这是一段17分钟的长镜头，没有剪辑，没有陆地，没有重力。你看见她抓住太空舱的边缘，又滑落；你听见她的呼吸声、心跳声，还有无线电里传来的地球人的闲聊——他们正在聊天气、聊晚餐、聊那些她再也回不去的日常。低饱和的冷调让宇宙变成了一片没有温度的深渊，极远景将人类缩小成一个微不足道的点。然后，是静默。绝对的、令人窒息的静默。太空中的爆炸没有声音，只有碎片无声地飞向你。这一刻，你突然明白了什么是「孤独」——不是身边没有人，是连声音都无法传递。",
+            sceneQuote: "「要么你回家，要么你就在这里等死。」——马特",
+            intro: "讲述宇航员在太空灾难后求生的故事。荣获奥斯卡最佳导演、最佳摄影等7项大奖，开场17分钟长镜头被公认为影史最伟大的镜头之一。",
+            keywords: { "长镜头": 1.0, "零剪辑": 1.0, "极远景": 0.8, "静默/留白": 1.0 } 
+        },
+        { 
+            id: 9, name: "沙丘", year: 2021, director: "丹尼斯·维伦纽瓦", timestamp: "01:20:15", 
+            sceneName: "🐛 沙虫登场", 
+            sceneDesc: "沙虫从沙漠深处破土而出，它的巨口张开，足以吞下一座宫殿。维伦纽瓦用极远景让你看见沙漠的浩瀚，然后慢慢推进，直到沙虫的每一片鳞甲都清晰可见。侧逆光将它的轮廓勾勒成一座移动的山脉，汉斯·季默的电子配乐则用人声和低音鼓模拟着沙漠的呼吸。当沙虫潜入沙中，留下一个巨大的漩涡时，你才意识到——这个星球本身就是一个活着的生物。保罗站在沙丘上，他的披风在风中猎猎作响。他看向远方，眼神里有恐惧，也有一种奇异的宿命感。这一刻，一个王子死了，一个救世主诞生了。",
+            sceneQuote: "「恐惧是思维的杀手。」——保罗·厄崔迪",
+            intro: "改编自弗兰克·赫伯特的科幻史诗，讲述保罗·厄崔迪在沙漠星球的故事。荣获奥斯卡最佳摄影、最佳视觉效果等6项大奖，汉斯·季默的配乐被誉为年度最佳。",
+            keywords: { "极远景": 1.0, "侧逆光": 0.8, "低饱和冷调": 0.8, "电子合成器": 0.8 } 
+        }
+    ];
+    
+    // 推荐历史
+    let recommendationHistory = [];
+    let currentFilm = null;
+    
+    // 随机抽取要素
+    function randomItemFromCategory(categoryKey) {
+        const items = elementsDB[categoryKey].items;
+        return items[Math.floor(Math.random() * items.length)].name;
+    }
+    
+    function getFullRandomCombo() {
+        return {
+            color: randomItemFromCategory("color"),
+            light: randomItemFromCategory("light"),
+            camera: randomItemFromCategory("camera"),
+            composition: randomItemFromCategory("composition"),
+            sound: randomItemFromCategory("sound"),
+            editing: randomItemFromCategory("editing")
+        };
+    }
+    
+    function getCustomRandomCombo() {
+        const categories = ["color", "light", "camera", "composition", "sound", "editing"];
+        const num = Math.floor(Math.random() * 3) + 2;
+        const shuffled = [...categories];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const selectedKeys = shuffled.slice(0, num);
+        const combo = {};
+        for (let k of selectedKeys) {
+            combo[k] = randomItemFromCategory(k);
+        }
+        return combo;
+    }
+    
+    // 匹配电影
+    function matchFilm(combo) {
+        let bestMatch = null;
+        let bestScore = -1;
+        
+        for (let film of filmDatabase) {
+            let score = 0;
+            for (let value of Object.values(combo)) {
+                if (film.keywords[value]) {
+                    score += film.keywords[value];
+                }
+            }
+            if (score > bestScore) {
+                bestScore = score;
+                bestMatch = film;
+            }
+        }
+        return bestMatch || filmDatabase[0];
+    }
+    
+    // 搜索链接
+    function searchUrl(platform, filmName, timestamp) {
+        const query = `${filmName} ${timestamp} 片段`;
+        const encodedQuery = encodeURIComponent(query);
+        
+        switch(platform) {
+            case 'bilibili':
+                return `https://search.bilibili.com/all?keyword=${encodedQuery}`;
+            case 'douban':
+                return `https://search.douban.com/movie/subject_search?search_text=${encodeURIComponent(filmName)}`;
+            default:
+                return `https://www.baidu.com/s?wd=${encodedQuery}`;
+        }
+    }
+    
+    // 显示结果
+    function displayCombo(combo) {
+        const matchedFilm = matchFilm(combo);
+        currentFilm = matchedFilm;
+        
+        const resultDiv = document.getElementById("resultArea");
+        resultDiv.style.display = "block";
+        
+        const comboValues = Object.values(combo).slice(0, 4).join(" + ");
+        
+        resultDiv.innerHTML = `
+            <div class="result-header">
+                <div class="result-title">🎬 你的视听组合</div>
+                <button class="btn-small" onclick="shareResult()">📤 分享</button>
+            </div>
+            <div style="background:#f5ede0; border-radius:20px; padding:12px; text-align:center; font-size:0.85rem;">
+                ${comboValues || "独特组合"}
+            </div>
+            <div class="film-card">
+                <div class="film-name">🎬 ${matchedFilm.name}</div>
+                <div class="film-meta">
+                    <span>${matchedFilm.year} · ${matchedFilm.director}</span>
+                    <span class="timestamp-badge">⏱️ ${matchedFilm.timestamp}</span>
+                </div>
+                
+                <div class="scene-card">
+                    <div class="scene-name">🎥 经典片段：${matchedFilm.sceneName}</div>
+                    <div class="scene-desc">${matchedFilm.sceneDesc}</div>
+                    ${matchedFilm.sceneQuote ? `<div class="scene-quote">${matchedFilm.sceneQuote}</div>` : ''}
+                </div>
+                
+                <div class="film-intro">
+                    📖 ${matchedFilm.intro}
+                </div>
+                
+                <div class="jump-section">
+                    <div class="jump-label">🔍 观看这个片段</div>
+                    <div class="jump-buttons">
+                        <button class="jump-btn bilibili" onclick="window.open('${searchUrl('bilibili', matchedFilm.name, matchedFilm.timestamp)}', '_blank')">📺 B站搜索</button>
+                        <button class="jump-btn douban" onclick="window.open('${searchUrl('douban', matchedFilm.name, matchedFilm.timestamp)}', '_blank')">📖 豆瓣详情</button>
+                    </div>
+                </div>
+                <div class="match-badge">
+                    💡 小提示：在视频平台找到电影后，手动跳转到 ${matchedFilm.timestamp} 观看这个经典片段
+                </div>
+            </div>
+        `;
+        
+        resultDiv.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+    
+    // 显示要素简介
+    function showElementInfo(categoryKey, itemName, itemDesc) {
+        const infoBox = document.getElementById("elementInfo");
+        const infoTitle = document.getElementById("infoTitle");
+        const infoDesc = document.getElementById("infoDesc");
+        
+        infoTitle.textContent = `${elementsDB[categoryKey].name} · ${itemName}`;
+        infoDesc.textContent = itemDesc;
+        infoBox.classList.remove("hidden");
+    }
+    
+    // 渲染要素卡片
+    function renderElements() {
+        const grid = document.getElementById("categoriesGrid");
+        grid.innerHTML = "";
+        
+        for (let [key, val] of Object.entries(elementsDB)) {
+            const btn = document.createElement("div");
+            btn.className = "element-cat";
+            btn.textContent = val.name;
+            btn.onclick = () => {
+                const itemsDiv = document.getElementById("elementItems");
+                itemsDiv.innerHTML = "";
+                itemsDiv.classList.remove("hidden");
+                
+                val.items.forEach(item => {
+                    const tag = document.createElement("div");
+                    tag.className = "item-tag";
+                    tag.textContent = item.name;
+                    tag.onclick = (e) => {
+                        e.stopPropagation();
+                        document.querySelectorAll(".item-tag").forEach(t => t.classList.remove("selected"));
+                        tag.classList.add("selected");
+                        showElementInfo(key, item.name, item.desc);
+                    };
+                    itemsDiv.appendChild(tag);
+                });
+                
+                document.querySelectorAll(".element-cat").forEach(c => c.classList.remove("active"));
+                btn.classList.add("active");
+            };
+            grid.appendChild(btn);
+        }
+    }
+    
+    // 分享功能
+    function shareResult() {
+        if (!currentFilm) {
+            showToast("请先抽取一部电影再分享~");
+            return;
+        }
+        const overlay = document.getElementById("shareOverlay");
+        overlay.style.display = "flex";
+        drawShareImage();
+    }
+    
+    function drawShareImage() {
+        if (!currentFilm) return;
+        const canvas = document.getElementById("shareCanvas");
+        const ctx = canvas.getContext("2d");
+        canvas.width = 300;
+        canvas.height = 300;
+        
+        ctx.fillStyle = "#fef9f0";
+        ctx.fillRect(0, 0, 300, 300);
+        ctx.fillStyle = "#b87c4f";
+        ctx.font = "bold 16px system-ui";
+        ctx.fillText("🎬 CUEB影视创作社", 20, 35);
+        ctx.fillStyle = "#2c2418";
+        ctx.font = "bold 13px system-ui";
+        ctx.fillText(currentFilm.name, 20, 75);
+        ctx.font = "9px system-ui";
+        ctx.fillStyle = "#5a4a3a";
+        const shortDesc = currentFilm.sceneDesc.slice(0, 60) + "...";
+        ctx.fillText(shortDesc, 20, 110);
+        ctx.fillText(`时间码: ${currentFilm.timestamp}`, 20, 150);
+        ctx.fillStyle = "#b87c4f";
+        ctx.font = "9px system-ui";
+        ctx.fillText("扫码体验电影视听分析仪", 20, 270);
+        ctx.fillStyle = "#8b7a66";
+        ctx.fillText("CUEB影视创作社 · 招新中", 20, 255);
+    }
+    
+    function saveShareImage() {
+        const canvas = document.getElementById("shareCanvas");
+        const link = document.createElement("a");
+        link.download = "film-share.png";
+        link.href = canvas.toDataURL();
+        link.click();
+        showToast("图片已保存");
+    }
+    
+    function closeShare() {
+        document.getElementById("shareOverlay").style.display = "none";
+    }
+    
+    function showToast(msg) {
+        const toast = document.createElement("div");
+        toast.className = "toast-msg";
+        toast.textContent = msg;
+        document.body.appendChild(toast);
+        setTimeout(() => toast.remove(), 2000);
+    }
+    
+    function showRecruit() {
+        showToast("🎬 欢迎加入CUEB影视创作社！请关注后续推送或联系社团负责人");
+    }
+    
+    // 事件绑定
+    document.getElementById("randomFullBtn").onclick = () => displayCombo(getFullRandomCombo());
+    document.getElementById("randomCustomBtn").onclick = () => displayCombo(getCustomRandomCombo());
+    document.getElementById("recruitBtn").onclick = showRecruit;
+    
+    // 初始化
+    renderElements();
+    
+    // 首次进入自动展示一个结果
+    setTimeout(() => {
+        displayCombo(getFullRandomCombo());
+    }, 300);
+</script>
+</body>
+</html>
